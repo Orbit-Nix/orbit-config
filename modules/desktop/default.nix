@@ -50,24 +50,24 @@ in
   # Transparent DPI bypass for Turkey ISP blocks (Discord & Roblox)
   services.zapret = {
     enable = true;
-    params = [
+    # Two nfqws profiles: TCP via hostlist, Discord voice UDP (IP-only, no hostname).
+    # Old fake/ttl3/md5sig strategy got RST on Turkcell; multisplit works.
+    params = let
+      hostlist = pkgs.writeText "zapret-hostlist" (pkgs.lib.concatStringsSep "\n" [
+        "discord.com" "discord.gg" "discordapp.com" "discordapp.net" "discord.media"
+        "roblox.com" "rbxcdn.com" "robloxlabs.com" "setup.rbxcdn.com"
+      ]);
+    in [
       "--dpi-desync-fwmark=0x40000000"
-      "--filter-tcp=80,443"
-      "--dpi-desync=fake"
-      "--dpi-desync-ttl=3"
-      "--dpi-desync-fooling=md5sig"
+      "--filter-tcp=80,443" "--hostlist=${hostlist}"
+      "--dpi-desync=multisplit" "--dpi-desync-split-pos=1"
+      "--new"
+      "--filter-udp=50000-65535"
+      "--dpi-desync=fake" "--dpi-desync-any-protocol"
+      "--dpi-desync-repeats=6" "--dpi-desync-cutoff=n3"
     ];
-    whitelist = [
-      "discord.com"
-      "discord.gg"
-      "discordapp.com"
-      "discordapp.net"
-      "discord.media"
-      "roblox.com"
-      "rbxcdn.com"
-      "robloxlabs.com"
-      "setup.rbxcdn.com"
-    ];
+    udpSupport = true;
+    udpPorts = [ "50000:65535" ];
   };
   services.geoclue2.enable = true;
   services.upower.enable = true;
