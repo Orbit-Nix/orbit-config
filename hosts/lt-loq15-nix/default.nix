@@ -78,7 +78,7 @@
     enable = true;
 
     network = {
-      browsers = [ "zen" "ungoogled" ];
+      browsers = [ "zen" ];
       messaging = [ "beeper" "vesktop" "signal" ];
       sharing = [ "localsend" "rquickshare" ];
       vpn = [ "trayscale" "proton-vpn" ];
@@ -88,31 +88,31 @@
     development = {
       ide = [ "idea" ];
       terminals = [ "kitty" ];
-      ai = [ "antigravity" "claude-code" "opencode" "opendesign" "ollama" "freebuff" "qwen-code" ];
+      ai = [ "antigravity" "claude-code" "opencode" "opendesign" "ollama" "qwen-code" ];
     };
 
     system = {
-      fileManagers = [ "loaf" "nautilus" "dolphin" ];
+      fileManagers = [ "loaf" "nautilus" ];
       utilities = [ "flatseal" "mission-center" ];
     };
 
     office = {
-      suites = [ "wordcraft" "deckcraft" "gridcraft" "libreoffice" ];
+      suites = [ "wordcraft" "deckcraft" "gridcraft" ];
       notes = [ "obsidian" ];
       utilities = [ "pdfcraft" ];
     };
 
     graphics = {
-      raster = [ "gimp" "krita" "photocraft" "lightcraft" ];
-      vector = [ "inkscape" "vectorcraft" "designcraft" ];
-      cad = [ "cadcraft" ];
+      raster = [ "gimp" "krita" ];
+      vector = [ "inkscape" ];
+      cad = [ ];
     };
 
     media = {
       broadcasting = [ "obs-studio" ];
       streaming = [ "stremio" "pear-desktop" ];
       players = [ "feishin" "vacuum-tube" ];
-      production = [ "filmcraft" "effectcraft" "soundcraft" "davinci-resolve" ];
+      production = [ ];
     };
   };
   # --- WAYDROID ---
