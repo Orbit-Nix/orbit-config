@@ -115,6 +115,9 @@
       production = [ ];
     };
   };
+  # NectarLink replaces it
+  programs.kdeconnect.enable = lib.mkForce false;
+
   # --- WAYDROID ---
   mySystem.waydroid.gaming.enable = false;
 
