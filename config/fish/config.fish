@@ -21,7 +21,7 @@ if status is-interactive
 
     # Matugen / Quickshell dynamic terminal colors
     if test -f ~/.local/state/quickshell/user/generated/terminal/sequences.txt
-        cat ~/.local/state/quickshell/user/generated/terminal/sequences.txt
+        command cat ~/.local/state/quickshell/user/generated/terminal/sequences.txt
     end
 
     # Tools init
