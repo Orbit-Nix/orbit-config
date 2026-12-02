@@ -47,11 +47,13 @@ in
   ];
 
   # --- DESKTOP SERVICES & INTEGRATIONS ---
-  # Transparent DPI bypass for Turkey ISP blocks (Discord & Roblox)
+  # Transparent DPI bypass for Turkey ISP blocks (Discord & Roblox).
+  # TCP and Discord voice UDP run as separate nfqws instances on separate queues.
+  # The single-process --new profile setup broke on mobile data; this matches the
+  # manual fix that worked (zapret-tmp q200 + zapret-voice q201).
   services.zapret = {
     enable = true;
-    # Two nfqws profiles: TCP via hostlist, Discord voice UDP (IP-only, no hostname).
-    # Old fake/ttl3/md5sig strategy got RST on Turkcell; multisplit works.
+    qnum = 200;
     params = let
       hostlist = pkgs.writeText "zapret-hostlist" (pkgs.lib.concatStringsSep "\n" [
         "discord.com" "discord.gg" "discordapp.com" "discordapp.net" "discord.media"
@@ -61,14 +63,41 @@ in
       "--dpi-desync-fwmark=0x40000000"
       "--filter-tcp=80,443" "--hostlist=${hostlist}"
       "--dpi-desync=multisplit" "--dpi-desync-split-pos=1"
-      "--new"
-      "--filter-udp=50000-65535"
-      "--dpi-desync=fake" "--dpi-desync-any-protocol"
-      "--dpi-desync-repeats=6" "--dpi-desync-cutoff=n3"
     ];
-    udpSupport = true;
-    udpPorts = [ "50000:65535" ];
   };
+
+  # Discord voice/media UDP bypass (separate queue, same strategy as old manual fix).
+  systemd.services.zapret-discord-voice = {
+    description = "DPI bypass for Discord voice UDP";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.zapret}/bin/nfqws --pidfile=/run/nfqws-discord-voice.pid --dpi-desync-fwmark=0x40000000 --filter-udp=50000-65535 --dpi-desync=fake --dpi-desync-any-protocol --dpi-desync-repeats=6 --dpi-desync-cutoff=n3 --qnum=201";
+      Type = "simple";
+      PIDFile = "/run/nfqws-discord-voice.pid";
+      Restart = "always";
+      RuntimeMaxSec = "1h";
+      DevicePolicy = "closed";
+      KeyringMode = "private";
+      PrivateTmp = true;
+      PrivateMounts = true;
+      ProtectHome = true;
+      ProtectHostname = true;
+      ProtectKernelModules = true;
+      ProtectKernelTunables = true;
+      ProtectSystem = "strict";
+      ProtectProc = "invisible";
+      RemoveIPC = true;
+      RestrictNamespaces = true;
+      RestrictRealtime = true;
+      RestrictSUIDSGID = true;
+      SystemCallArchitectures = "native";
+    };
+  };
+
+  networking.firewall.extraCommands = ''
+    ip46tables -t mangle -A POSTROUTING -p udp -m multiport --dports 50000:65535 -m mark ! --mark 0x40000000/0x40000000 -j NFQUEUE --queue-num 201 --queue-bypass
+  '';
   services.geoclue2.enable = true;
   services.upower.enable = true;
   services.gvfs.enable = true;
