@@ -143,6 +143,11 @@
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # OpenClaw
+    nix-openclaw = {
+      url = "github:openclaw/nix-openclaw";
+    };
   };
 
   outputs = { self, nixpkgs, opendesign, home-manager, driftwm, nix-flatpak, disko, jovian, fusion-nix, artcraft, opencode, ... }@inputs:
@@ -158,6 +163,7 @@
       home-manager.useUserPackages = true;
       home-manager.backupFileExtension = "backup";
       home-manager.extraSpecialArgs = specialArgs;
+      home-manager.sharedModules = [ inputs.nix-openclaw.homeManagerModules.openclaw ];
       home-manager.users.m_uvex = ./users/m_uvex/home.nix;
     };
 
@@ -200,6 +206,10 @@
         ];
       }
     ];
+
+    nixOpenclawModules = [
+      { nixpkgs.overlays = [ inputs.nix-openclaw.overlays.default ]; }
+    ];
   in {
 
     nixosConfigurations = {
@@ -219,7 +229,8 @@
         ++ jovianModules
         ++ fusionModules
         ++ artcraftModules
-        ++ opencodeModules;
+        ++ opencodeModules
+        ++ nixOpenclawModules;
       };
 
       #=========================================#
@@ -238,7 +249,8 @@
         ++ jovianModules
         ++ fusionModules
         ++ artcraftModules
-        ++ opencodeModules;
+        ++ opencodeModules
+        ++ nixOpenclawModules;
       };
 
       #=========================================#

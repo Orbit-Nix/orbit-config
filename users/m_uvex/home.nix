@@ -52,6 +52,7 @@ in
   imports = [
     ../../modules/desktop/shells
     ../../modules/desktop/app-configs.nix
+    ./openclaw.nix
   ];
 
   # Default shell (switchable with "orbit shell {shell name}
