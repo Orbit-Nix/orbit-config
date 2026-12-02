@@ -25,6 +25,15 @@
             mode = "token";
           };
         };
+
+        # Load Pluto skills into OpenClaw.
+        skills = {
+          load = {
+            extraDirs = [
+              "/home/m_uvex/.local/share/pluto/skills"
+            ];
+          };
+        };
       };
     };
   };
