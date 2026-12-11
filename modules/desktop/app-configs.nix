@@ -179,10 +179,24 @@ in {
         sed -i 's/hl.bind("SUPER + SUPER_R", hl.dsp.global("quickshell:searchToggleRelease"))/hl.bind("SUPER + SUPER_R", hl.dsp.global("quickshell:searchToggleRelease"), { release = true })/' "$KEYBINDS_FILE"
         sed -i 's/hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"))$/hl.bind("SUPER + SUPER_L", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"), { release = true })/' "$KEYBINDS_FILE"
         sed -i 's/hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"))$/hl.bind("SUPER + SUPER_R", hl.dsp.exec_cmd(qsIsAlive .. " || pkill fuzzel || fuzzel"), { release = true })/' "$KEYBINDS_FILE"
+
       fi
 
 
       ${activationScripts}
+
+      # Screenshot/record utility binds (SUPER+SHIFT+S/A/X/T/R, Print, CTRL+Print, ...)
+      # are owned solely by custom/keybinds.lua + custom/scripts/screenshot.sh, which
+      # dispatches to each shell's native capture. Remove the upstream global+fallback
+      # pairs so no shortcut has two competing binds (dead under DMS, doubled under
+      # bare/noctalia). Runs after the layer copy above so the remover deployed by
+      # this same activation is what executes. Idempotent via marker. Non-fatal.
+      if [ -f "$HOME/.config/hypr/custom/scripts/neutralize_screenshot_binds.py" ] && [ -f "$HOME/.config/hypr/hyprland/keybinds.lua" ]; then
+        ${pkgs.python3}/bin/python3 "$HOME/.config/hypr/custom/scripts/neutralize_screenshot_binds.py" "$HOME/.config/hypr/hyprland/keybinds.lua" || echo "[orbit] screenshot bind neutralization failed, continuing"
+      fi
+      if [ -f "$HOME/.config/hypr/custom/scripts/screenshot.sh" ]; then
+        chmod +x "$HOME/.config/hypr/custom/scripts/screenshot.sh"
+      fi
     '';
   };
 }

@@ -274,6 +274,9 @@ in
       (with pkgs; [
         polkit_gnome playerctl libnotify steam-run
         wl-clipboard grim slurp rofi waybar awww cliphist quickshell
+        # Screenshot tools for custom/scripts/screenshot.sh (QR scan, record fallback);
+        # tesseract/swappy/hyprshot come with the illogical-impulse module
+        zxing-cpp wf-recorder
         matugen dart-sass gtk4 adwaita-icon-theme gtk4-layer-shell glib cairo
         python3Packages.pygobject3 python3Packages.pycairo
 
